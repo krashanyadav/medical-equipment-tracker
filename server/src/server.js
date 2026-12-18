@@ -15,7 +15,10 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 const app = express();
 
 // Middlewares
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(cors({
+    origin: " https://medical-equipment-tracker-tlmg-zeta.vercel.app",
+    credentials: true
+}));
 app.use(express.json());
 
 // Routes
