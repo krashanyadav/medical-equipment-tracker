@@ -219,3 +219,44 @@ label { font-size: 13px; font-weight: 600; display: block; margin: 14px 0 6px; }
 
 /* Keep long words and emails inside their boxes on every screen size */
 h1, h2, h3, p, td, th, label, .muted { overflow-wrap: anywhere; }
+
+/* ===== Top navbar for phones and tablets (CSS only) ===== */
+@media (max-width: 800px) {
+  /* Whole sidebar becomes a sticky top bar */
+  .sidebar {
+    position: sticky; top: 0; z-index: 100;
+    width: 100%; height: auto;
+    flex-direction: row; flex-wrap: wrap; align-items: center;
+    gap: 0; padding: 0 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+  }
+
+  /* Row 1: brand on the left, user on the right */
+  .sidebar-brand { order: 1; margin: 0; padding: 12px 0; font-size: 18px; }
+  .sidebar-user {
+    order: 2; margin-left: auto; border: none; padding: 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sidebar-user .avatar { width: 32px; height: 32px; font-size: 14px; }
+  .sidebar-user strong { font-size: 13px; white-space: nowrap; }
+  .sidebar-user > div { line-height: 1.2; }
+  .sidebar-user .btn { grid-column: auto; margin: 0; width: auto; padding: 6px 12px; font-size: 13px; }
+
+  /* Row 2: links in one line, swipe sideways if they do not fit */
+  .sidebar-links {
+    order: 3; flex: 0 0 100%; width: 100%;
+    flex-direction: row; flex-wrap: nowrap; gap: 4px;
+    overflow-x: auto; min-width: 0;
+    padding: 0 0 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .sidebar-links::-webkit-scrollbar { display: none; }
+  .sidebar-links a { flex: 0 0 auto; white-space: nowrap; padding: 8px 12px; font-size: 14px; }
+}
+
+/* Small phones: hide the role text under the name to save room */
+@media (max-width: 480px) {
+  .sidebar { padding: 0 10px; }
+  .sidebar-brand { font-size: 16px; }
+  .sidebar-user > div span { display: none; }
+  .sidebar-links a { padding: 8px 10px; font-size: 13px; }
+}
