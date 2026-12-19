@@ -188,7 +188,10 @@ label { font-size: 13px; font-weight: 600; display: block; margin: 14px 0 6px; }
   .filters { grid-template-columns: 1fr; }
   .profile-grid { grid-template-columns: 1fr; }
   /* Wide tables scroll inside their own box, the page itself never scrolls sideways */
-  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* Tables keep readable columns and scroll sideways inside their own card */
+  .card:has(table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 620px; }
+  th, td { white-space: nowrap; }
 }
 
 /* ===== Responsive: small phones (480px and below) ===== */
@@ -218,7 +221,7 @@ label { font-size: 13px; font-weight: 600; display: block; margin: 14px 0 6px; }
 }
 
 /* Keep long words and emails inside their boxes on every screen size */
-h1, h2, h3, p, td, th, label, .muted { overflow-wrap: anywhere; }
+h1, h2, h3, p, label, .muted { overflow-wrap: anywhere; }
 
 /* ===== Top navbar for phones and tablets (CSS only) ===== */
 @media (max-width: 800px) {
@@ -243,14 +246,13 @@ h1, h2, h3, p, td, th, label, .muted { overflow-wrap: anywhere; }
   .sidebar-user .btn { grid-column: auto; margin: 0; width: auto; padding: 6px 12px; font-size: 13px; }
 
   /* Row 2: links in one line, swipe sideways if they do not fit */
+  /* Links sit in an even grid, so every link is visible without scrolling */
   .sidebar-links {
     order: 3; flex: 0 0 100%; width: 100%;
-    flex-direction: row; flex-wrap: nowrap; gap: 4px;
-    overflow-x: auto; min-width: 0;
-    padding: 0 0 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 6px; min-width: 0; padding: 0 0 10px;
   }
-  .sidebar-links::-webkit-scrollbar { display: none; }
-  .sidebar-links a { flex: 0 0 auto; white-space: nowrap; padding: 8px 12px; font-size: 14px; }
+  .sidebar-links a { white-space: nowrap; text-align: center; padding: 8px 6px; font-size: 14px; }
 }
 
 /* Small phones: hide the role text under the name to save room */
@@ -258,5 +260,6 @@ h1, h2, h3, p, td, th, label, .muted { overflow-wrap: anywhere; }
   .sidebar { padding: 0 10px; }
   .sidebar-brand { font-size: 16px; }
   .sidebar-user > div span { display: none; }
-  .sidebar-links a { padding: 8px 10px; font-size: 13px; }
+  .sidebar-links { gap: 4px; }
+  .sidebar-links a { padding: 8px 4px; font-size: 13px; }
 }
