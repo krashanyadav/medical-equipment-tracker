@@ -2,10 +2,25 @@
 const Equipment = require("../models/Equipment");
 const Calibration = require("../models/Calibration");
 const calcStatus = require("../utils/calcStatus");
+const refreshStatuses = require("../utils/refreshStatuses");
+
+// Edit me sirf ye fields badal sakte hain (status, _id, createdAt waghera nahi)
+const EDITABLE_FIELDS = [
+  "assetId",
+  "name",
+  "model",
+  "serialNo",
+  "manufacturer",
+  "department",
+  "location",
+  "calibrationFrequencyDays",
+];
 
 // GET /api/equipment?search=&department=&status=
 const getAllEquipment = async (req, res, next) => {
   try {
+    await refreshStatuses();
+
     const { search, department, status } = req.query;
     const filter = {};
 
@@ -29,6 +44,8 @@ const getAllEquipment = async (req, res, next) => {
 // GET /api/equipment/:id  (device + uski calibration history)
 const getEquipmentById = async (req, res, next) => {
   try {
+    await refreshStatuses();
+
     const equipment = await Equipment.findById(req.params.id);
     if (!equipment) {
       res.status(404);
@@ -56,6 +73,9 @@ const createEquipment = async (req, res, next) => {
 };
 
 // PUT /api/equipment/:id
+// body me sirf EDITABLE_FIELDS manzoor hain.
+// status: "Out of Service" -> device band. Koi aur value -> date ke hisab se wapas Active/Due Soon/Overdue.
+// status na diya ho -> OOS ko chhodkar date ke hisab se recalc.
 const updateEquipment = async (req, res, next) => {
   try {
     const equipment = await Equipment.findById(req.params.id);
@@ -63,11 +83,26 @@ const updateEquipment = async (req, res, next) => {
       res.status(404);
       throw new Error("Equipment not found");
     }
-    Object.assign(equipment, req.body);
-    equipment.status = calcStatus(equipment.nextDueDate, equipment.status);
+
+    for (const key of EDITABLE_FIELDS) {
+      if (req.body[key] !== undefined) equipment[key] = req.body[key];
+    }
+
+    if (req.body.status !== undefined) {
+      equipment.status =
+        req.body.status === "Out of Service" ? "Out of Service" : calcStatus(equipment.nextDueDate, "Active");
+    } else {
+      const keepOOS = equipment.status === "Out of Service";
+      equipment.status = calcStatus(equipment.nextDueDate, keepOOS ? "Out of Service" : "Active");
+    }
+
     await equipment.save();
     res.json(equipment);
   } catch (error) {
+    if (error.code === 11000) {
+      res.status(400);
+      error.message = "Asset ID already exists";
+    }
     next(error);
   }
 };

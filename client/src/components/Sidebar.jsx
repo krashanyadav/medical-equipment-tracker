@@ -12,6 +12,8 @@ export default function Sidebar() {
         <NavLink to="/" end>Dashboard</NavLink>
         <NavLink to="/equipment">Equipment</NavLink>
         <NavLink to="/calibrations">Calibrations</NavLink>
+        {user.role === "admin" && <NavLink to="/users">Users</NavLink>}
+        <NavLink to="/profile">My profile</NavLink>
       </nav>
 
       <div className="sidebar-user">

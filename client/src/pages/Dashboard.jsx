@@ -5,20 +5,26 @@ import StatusBadge from "../components/StatusBadge";
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    api.get("/dashboard/stats").then((res) => setStats(res.data));
+    api
+      .get("/dashboard/stats")
+      .then((res) => setStats(res.data))
+      .catch((err) => setError(err.response?.data?.message || "Could not load dashboard"));
   }, []);
 
-  if (!stats) return <p className="muted">Loading...</p>;
+  if (!stats) return <p className={error ? "error" : "muted"}>{error || "Loading..."}</p>;
 
+  // Har card click karne par uska filter wali equipment list khulti hai
   const cards = [
-    { label: "Total Devices", value: stats.total, color: "blue", icon: "▦" },
-    { label: "Active", value: stats.active, color: "green", icon: "✓" },
+    { label: "Total devices", value: stats.total, color: "blue", icon: "▦", to: "/equipment" },
+    { label: "Active", value: stats.active, color: "green", icon: "✓", to: "/equipment?status=Active" },
     {
-      label: "Due Soon (30 days)",
+      label: "Due soon (30 days)",
       value: stats.dueSoon,
       color: "orange",
+      to: "/equipment?status=Due%20Soon",
       icon: (
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round">
           <circle cx="12" cy="12" r="9" />
@@ -26,8 +32,8 @@ export default function Dashboard() {
         </svg>
       ),
     },
-    { label: "Overdue", value: stats.overdue, color: "red", icon: "!" },
-    { label: "Out of Service", value: stats.outOfService, color: "gray", icon: "✕" },
+    { label: "Overdue", value: stats.overdue, color: "red", icon: "!", to: "/equipment?status=Overdue" },
+    { label: "Out of service", value: stats.outOfService, color: "gray", icon: "✕", to: "/equipment?status=Out%20of%20Service" },
   ];
 
   // Kitne % devices theek (calibrated) hain
@@ -44,13 +50,13 @@ export default function Dashboard() {
 
       <div className="cards">
         {cards.map((c) => (
-          <div key={c.label} className="stat-card">
+          <Link key={c.label} to={c.to} className="stat-card stat-link">
             <div className={`stat-icon bg-${c.color}`}>{c.icon}</div>
             <div>
               <h1>{c.value}</h1>
               <p>{c.label}</p>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -65,7 +71,7 @@ export default function Dashboard() {
       </div>
 
       <div className="card">
-        <h3>Needs Attention</h3>
+        <h3>Needs attention</h3>
         {stats.upcoming.length === 0 ? (
           <p className="muted">All devices are up to date.</p>
         ) : (
@@ -75,7 +81,7 @@ export default function Dashboard() {
                 <th>Asset ID</th>
                 <th>Name</th>
                 <th>Department</th>
-                <th>Due Date</th>
+                <th>Due date</th>
                 <th>Status</th>
               </tr>
             </thead>

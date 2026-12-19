@@ -5,9 +5,20 @@ const notFound = (req, res) => {
 
 // Kisi bhi error ko ek hi jagah handle karo
 const errorHandler = (err, req, res, next) => {
-  console.error(err.message);
-  const status = res.statusCode && res.statusCode !== 200 ? res.statusCode : 500;
-  res.status(status).json({ message: err.message || "Server error" });
+  let status = res.statusCode && res.statusCode !== 200 ? res.statusCode : 500;
+  let message = err.message || "Server error";
+
+  // Mongoose ki galtiyan user ko samajh aane wale message me badlo
+  if (err.name === "ValidationError") {
+    status = 400;
+    message = Object.values(err.errors || {})[0]?.message || "Invalid data";
+  } else if (err.name === "CastError") {
+    status = 400;
+    message = "Invalid ID";
+  }
+
+  if (status >= 500) console.error(err);
+  res.status(status).json({ message });
 };
 
 module.exports = { notFound, errorHandler };

@@ -11,6 +11,17 @@ export default function Calibrations() {
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
+  const [search, setSearch] = useState("");
+
+  // Device, performed by, certificate ya result se filter (sirf screen par)
+  const q = search.trim().toLowerCase();
+  const visibleRows = q
+    ? rows.filter((r) =>
+        [r.equipment?.assetId, r.equipment?.name, r.performedBy, r.certificateNo, r.result]
+          .filter(Boolean)
+          .some((v) => String(v).toLowerCase().includes(q))
+      )
+    : rows;
 
   const loadData = () => {
     api.get("/calibrations").then((res) => setRows(res.data));
@@ -72,7 +83,15 @@ export default function Calibrations() {
       </form>
 
       <div className="card">
-        <h3>All calibrations</h3>
+        <div className="row-between">
+          <h3>All calibrations</h3>
+          <input
+            className="search-small"
+            placeholder="Search device, person, certificate, result"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
         <table>
           <thead>
             <tr>
@@ -86,7 +105,7 @@ export default function Calibrations() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {visibleRows.map((r) => (
               <tr key={r._id}>
                 <td>{new Date(r.calibratedOn).toLocaleDateString()}</td>
                 <td>
@@ -105,9 +124,9 @@ export default function Calibrations() {
                 <td>{new Date(r.nextDue).toLocaleDateString()}</td>
               </tr>
             ))}
-            {rows.length === 0 && (
+            {visibleRows.length === 0 && (
               <tr>
-                <td colSpan="7">No calibrations yet</td>
+                <td colSpan="7">{rows.length === 0 ? "No calibrations yet" : "No matches"}</td>
               </tr>
             )}
           </tbody>

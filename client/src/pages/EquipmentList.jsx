@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import api from "../api/api";
 import { useAuth } from "../context/AuthContext";
 import StatusBadge from "../components/StatusBadge";
@@ -13,14 +13,20 @@ const emptyForm = {
   calibrationFrequencyDays: 365,
 };
 
+const STATUSES = ["Active", "Due Soon", "Overdue", "Out of Service"];
+
 export default function EquipmentList() {
   const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
   const [list, setList] = useState([]);
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  // Status URL me rehta hai (?status=Overdue), taaki Dashboard se link seedha filter kare
+  const status = params.get("status") || "";
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
+
+  const setStatus = (value) => setParams(value ? { status: value } : {});
 
   const loadData = () => {
     api
@@ -84,11 +90,10 @@ export default function EquipmentList() {
       <div className="filters">
         <input placeholder="Search by name / asset ID / serial" value={search} onChange={(e) => setSearch(e.target.value)} />
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All Status</option>
-          <option>Active</option>
-          <option>Due Soon</option>
-          <option>Overdue</option>
-          <option>Out of Service</option>
+          <option value="">All status</option>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
         </select>
       </div>
 
@@ -99,7 +104,7 @@ export default function EquipmentList() {
               <th>Asset ID</th>
               <th>Name</th>
               <th>Department</th>
-              <th>Next Due</th>
+              <th>Next due</th>
               <th>Status</th>
             </tr>
           </thead>
